@@ -10,6 +10,8 @@ jobs:
     strategy:
       matrix:
         include:
+          - php: 8.5
+            illuminate: ^13.0
           - php: 8.4
             illuminate: ^13.0
           - php: 8.3

@@ -51,6 +51,6 @@ Tests use Mockery to mock AWS SDK calls. When writing tests:
 
 ### Version Compatibility
 
-- PHP: 8.3, 8.4
+- PHP: 8.3, 8.4, 8.5
 - Laravel: 13.x
 - AWS SDK: ^3.0
