@@ -390,15 +390,14 @@ To use authentication with the model, the model should implement `Illuminate\Con
 
 After we prepare authenticatable model, we need to make the custom user provider. We can make it own (it's simple), but we'll use `Kitar\Dynamodb\Model\AuthUserProvider` in this section.
 
-To register custom user provider, add codes below in `App/Providers/AuthServiceProvider.php`.
+To register custom user provider, add codes below in `app/Providers/AppServiceProvider.php`.
 
 ```php
+use Illuminate\Support\Facades\Auth;
 use Kitar\Dynamodb\Model\AuthUserProvider;
 ...
-public function boot()
+public function boot(): void
 {
-    $this->registerPolicies();
-
     Auth::provider('dynamodb', function ($app, array $config) {
         return new AuthUserProvider(
             $app['hash'],
@@ -419,13 +418,13 @@ Then specify driver and model name for authentication in `config/auth.php`.
     // Eloquent
     // 'users' => [
     //     'driver' => 'eloquent',
-    //     'model' => App\User::class,
+    //     'model' => App\Models\User::class,
     // ],
 
     // DynamoDB
     'users' => [
         'driver' => 'dynamodb',
-        'model' => App\User::class,
+        'model' => App\Models\User::class,
         'api_token_name' => 'api_token',
         'api_token_index' => 'api_token-index'
     ],
