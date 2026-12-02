@@ -1387,6 +1387,7 @@ class BuilderTest extends TestCase
     {
         $connection = m::mock(Connection::class);
         $connection->shouldReceive('getTablePrefix');
+        $connection->shouldReceive('getName');
         $connection->shouldReceive('scan')
                    ->with(['TableName' => 'Forum'])
                    ->andReturn(new Result(['Items' => []]))
@@ -1625,6 +1626,7 @@ class BuilderTest extends TestCase
     {
         $connection = m::mock(Connection::class);
         $connection->shouldReceive('getTablePrefix');
+        $connection->shouldReceive('getName');
         $connection->shouldReceive('clientQuery')
                    ->andReturn(new Result([
                        'Count' => 3,

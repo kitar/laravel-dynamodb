@@ -59,7 +59,7 @@ class Processor extends BaseProcessor
         return null;
     }
 
-    public function processSingleItem(Result $awsResponse, $modelClass = null)
+    public function processSingleItem(Result $awsResponse, $modelClass = null, $connection = null)
     {
         $response = $this->unmarshal($awsResponse);
 
@@ -68,7 +68,7 @@ class Processor extends BaseProcessor
         }
 
         if (! empty($response['Item'])) {
-            $item = (new $modelClass)->newFromBuilder($response['Item']);
+            $item = (new $modelClass)->newFromBuilder($response['Item'], $connection);
             unset($response['Item']);
             $item->setMeta($response ?? null);
 
@@ -80,7 +80,7 @@ class Processor extends BaseProcessor
         }
     }
 
-    public function processMultipleItems(Result $awsResponse, $modelClass = null)
+    public function processMultipleItems(Result $awsResponse, $modelClass = null, $connection = null)
     {
         $response = $this->unmarshal($awsResponse);
 
@@ -91,7 +91,7 @@ class Processor extends BaseProcessor
         $items = new Collection([]);
 
         foreach ($response['Items'] as $item) {
-            $item = (new $modelClass)->newFromBuilder($item);
+            $item = (new $modelClass)->newFromBuilder($item, $connection);
             $items->push($item);
         }
 
@@ -109,7 +109,7 @@ class Processor extends BaseProcessor
         return $items;
     }
 
-    public function processBatchGetItems(Result $awsResponse, $modelClass = null)
+    public function processBatchGetItems(Result $awsResponse, $modelClass = null, $connection = null)
     {
         $response = $this->unmarshal($awsResponse);
 
@@ -121,7 +121,7 @@ class Processor extends BaseProcessor
 
         foreach ($response['Responses'] as $_ => $table_items) {
             foreach ($table_items as $item) {
-                $item = (new $modelClass)->newFromBuilder($item);
+                $item = (new $modelClass)->newFromBuilder($item, $connection);
                 $items->push($item);
             }
         }

@@ -167,6 +167,18 @@ class ProcessorTest extends TestCase
     }
 
     #[Test]
+    public function it_passes_connection_name_to_model_instances()
+    {
+        $single = new Result(json_decode($this->mocks['single_item_result'], true));
+        $multiple = new Result(json_decode($this->mocks['multiple_items_result'], true));
+        $batch = new Result(json_decode($this->mocks['batch_get_items_result'], true));
+
+        $this->assertSame('dynamodb', $this->processor->processSingleItem($single, User::class, 'dynamodb')->getConnectionName());
+        $this->assertSame('dynamodb', $this->processor->processMultipleItems($multiple, User::class, 'dynamodb')->first()->getConnectionName());
+        $this->assertSame('dynamodb', $this->processor->processBatchGetItems($batch, User::class, 'dynamodb')->first()->getConnectionName());
+    }
+
+    #[Test]
     public function it_can_process_count_result_with_valid_count()
     {
         $awsResult = new Result(json_decode($this->mocks['count_result_with_valid_count'], true));

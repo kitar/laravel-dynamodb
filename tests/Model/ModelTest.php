@@ -957,6 +957,24 @@ class ModelTest extends TestCase
     }
 
     #[Test]
+    public function it_records_connection_name_on_retrieved_instance()
+    {
+        $connection = m::mock('Kitar\Dynamodb\Connection[clientQuery]', [['name' => 'dynamodb']]);
+        $connection->shouldReceive('putItem')->once();
+        $connection->shouldReceive('getItem')->andReturn(new Result([
+            'Item' => ['partition' => ['S' => 'p']],
+            '@metadata' => ['statusCode' => 200],
+        ]))->once();
+        $this->setConnectionResolver($connection);
+
+        $created = UserA::create(['partition' => 'p']);
+        $found = UserA::find('p');
+
+        $this->assertSame('dynamodb', $found->getConnectionName());
+        $this->assertTrue($created->is($found));
+    }
+
+    #[Test]
     public function it_does_not_save_new_instance_when_saving_event_returns_false()
     {
         $this->recordModelEvents();

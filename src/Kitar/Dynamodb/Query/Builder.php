@@ -792,7 +792,8 @@ class Builder extends BaseBuilder
 
         // Process.
         if ($processor_method) {
-            return $this->processor->$processor_method($response, $this->model_class);
+            // Like Eloquent, the retrieved models record the name of the connection they came from.
+            return $this->processor->$processor_method($response, $this->model_class, $this->connection->getName());
         } else {
             return $response;
         }
