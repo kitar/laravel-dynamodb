@@ -1600,4 +1600,24 @@ class ModelTest extends TestCase
 
         $user->delete();
     }
+
+    #[Test]
+    public function it_sends_extra_attributes_of_increment_in_stored_form()
+    {
+        $connection = $this->newConnectionMock();
+        $connection->shouldReceive('updateItem')->with(m::on(function ($params) {
+            return $params['ExpressionAttributeValues'][':2'] === ['S' => '{"a":1}'];
+        }))->andReturn(new Result([
+            'Attributes' => ['count' => ['N' => '2'], 'options' => ['S' => '{"a":1}']],
+            '@metadata' => ['statusCode' => 200],
+        ]))->once();
+        $this->setConnectionResolver($connection);
+
+        $user = (new UserA)->newFromBuilder(['partition' => 'p', 'count' => 1]);
+        $user->timestamps = false;
+        $user->mergeCasts(['options' => 'array']);
+        $user->increment('count', 1, ['options' => ['a' => 1]]);
+
+        $this->assertSame(['a' => 1], $user->options);
+    }
 }

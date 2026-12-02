@@ -208,6 +208,12 @@ class Model extends BaseModel
         // The key is required even for an unsaved instance: without it Laravel would update every row.
         $query = $this->newQuery()->key($this->exists ? $this->getKeyForSaveQuery() : $this->getKey());
 
+        // Like Eloquent, send the extra attributes of an existing model in their stored form (after
+        // mutators and casts), so that they can be read back through the casts.
+        if ($this->exists) {
+            $extra = array_merge($extra, array_intersect_key((clone $this)->forceFill($extra)->getAttributes(), $extra));
+        }
+
         // Like Eloquent's query builder, write updated_at together with the
         // incremented column unless the caller already passed it.
         $syncColumns = [$column];
