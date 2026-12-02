@@ -742,7 +742,7 @@ class Builder extends BaseBuilder
      * @param string $processor_method
      * @return array|\Illuminate\Support\Collection|\Aws\Result
      */
-    protected function process($query_method, $processor_method = null)
+    protected function process($query_method, $processor_method)
     {
         $table_name = $this->connection->getTablePrefix() . $this->from;
 
