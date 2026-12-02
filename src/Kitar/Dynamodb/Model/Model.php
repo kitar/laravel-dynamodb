@@ -50,6 +50,13 @@ class Model extends BaseModel
         }
 
         parent::__construct($attributes);
+
+        // The parent constructor syncs the default key values (the default sort key, or the ones in
+        // $attributes) as original values. They do not come from DynamoDB, so remove them:
+        // getKeyForSaveQuery() must not address an item by them.
+        foreach (array_filter([$this->primaryKey, $this->sortKey]) as $name) {
+            unset($this->original[$name]);
+        }
     }
 
     /**

@@ -1560,4 +1560,44 @@ class ModelTest extends TestCase
         $user->options['b'] = 2;
         $user->save();
     }
+
+    #[Test]
+    public function it_deletes_by_assigned_sort_key_instead_of_default_sort_key()
+    {
+        $connection = $this->newConnectionMock();
+        $connection->shouldReceive('deleteItem')->with([
+            'TableName' => 'User',
+            'Key' => [
+                'partition' => ['S' => 'p'],
+                'sort' => ['S' => 's'],
+            ]
+        ])->once();
+        $this->setConnectionResolver($connection);
+
+        // The default sort key set by the constructor is not an original value from DynamoDB.
+        $user = (new UserC)->newInstance(['partition' => 'p', 'sort' => 's'], true);
+
+        $user->delete();
+    }
+
+    #[Test]
+    public function it_deletes_by_assigned_partition_key_instead_of_default_attribute()
+    {
+        $connection = $this->newConnectionMock();
+        $connection->shouldReceive('deleteItem')->with([
+            'TableName' => 'User',
+            'Key' => [
+                'partition' => ['S' => 'p'],
+            ]
+        ])->once();
+        $this->setConnectionResolver($connection);
+
+        $user = new class extends UserA {
+            protected $attributes = ['partition' => 'default'];
+        };
+        $user->partition = 'p';
+        $user->exists = true;
+
+        $user->delete();
+    }
 }
