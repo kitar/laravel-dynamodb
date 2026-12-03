@@ -1620,4 +1620,25 @@ class ModelTest extends TestCase
 
         $this->assertSame(['a' => 1], $user->options);
     }
+
+    #[Test]
+    public function it_does_not_send_default_key_values_when_updating_without_retrieving()
+    {
+        $connection = $this->newConnectionMock();
+        $connection->shouldReceive('updateItem')->with(m::on(function ($params) {
+            return $params['Key'] === ['partition' => ['S' => 'p'], 'sort' => ['N' => '1']]
+                && $params['ExpressionAttributeNames'] === ['#1' => 'name'];
+        }))->andReturn($this->sampleAwsResultEmpty())->once();
+        $this->setConnectionResolver($connection);
+
+        $user = new class extends UserB {
+            protected $attributes = ['partition' => 'p', 'sort' => '1'];
+            protected $casts = ['sort' => 'integer'];
+        };
+        $user->timestamps = false;
+        $user->exists = true;
+        $user->name = 'foo';
+
+        $user->save();
+    }
 }

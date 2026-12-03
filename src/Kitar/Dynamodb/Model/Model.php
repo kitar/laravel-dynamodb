@@ -292,6 +292,14 @@ class Model extends BaseModel
         // models are updated, giving them a chance to do any special processing.
         $dirty = $this->getDirtyForUpdate();
 
+        // DynamoDB cannot update key attributes. A key attribute without an original value (e.g. a
+        // default key value) is what getKeyForSaveQuery() addresses the item by, so it is not sent.
+        foreach (array_filter([$this->primaryKey, $this->sortKey]) as $name) {
+            if (! isset($this->original[$name])) {
+                unset($dirty[$name]);
+            }
+        }
+
         if (count($dirty) > 0) {
             // updateItem() with the key replaces setKeysForSaveQuery()->update(): DynamoDB has no where-based update.
             $query->key($this->getKeyForSaveQuery())->updateItem($dirty);
