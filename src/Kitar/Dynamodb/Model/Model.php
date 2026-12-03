@@ -245,12 +245,17 @@ class Model extends BaseModel
         // The values are computed by DynamoDB, so the model takes them from the response
         // instead of calculating them before the update. They are already stored values,
         // so they are set as raw attributes without running mutators or casts again.
-        return tap($query->{$method}($column, $amount, $extra), function ($response) use ($syncColumns) {
+        return tap($query->{$method}($column, $amount, $extra), function ($response) use ($syncColumns, $extra) {
+            // An extra attribute set to null is removed from the item and is not in the response,
+            // so it is set to null on the model here, as Eloquent does by filling the extra attributes.
+            $removed = array_intersect_key(array_filter($extra, 'is_null'), $this->getAttributes());
+            $updated = array_replace($removed, $response['Attributes']);
+
             // setRawAttributes() clears the whole cast cache. Keep the cached cast objects of the
-            // attributes that are not in the response, so that objects obtained before stay attached.
-            $attributes = array_replace($this->getAttributes(), $response['Attributes']);
-            $classCastCache = array_diff_key($this->classCastCache, $response['Attributes']);
-            $attributeCastCache = array_diff_key($this->attributeCastCache, $response['Attributes']);
+            // attributes that are not updated, so that objects obtained before stay attached.
+            $attributes = array_replace($this->getAttributes(), $updated);
+            $classCastCache = array_diff_key($this->classCastCache, $updated);
+            $attributeCastCache = array_diff_key($this->attributeCastCache, $updated);
 
             $this->setRawAttributes($attributes);
 

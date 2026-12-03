@@ -1641,4 +1641,24 @@ class ModelTest extends TestCase
 
         $user->save();
     }
+
+    #[Test]
+    public function it_sets_removed_extra_attributes_of_increment_to_null()
+    {
+        $connection = $this->newConnectionMock();
+        $connection->shouldReceive('updateItem')->with(m::on(function ($params) {
+            return $params['UpdateExpression'] === 'set #1 = #1 + :1 remove #2';
+        }))->andReturn(new Result([
+            'Attributes' => ['count' => ['N' => '2']],
+            '@metadata' => ['statusCode' => 200],
+        ]))->once();
+        $this->setConnectionResolver($connection);
+
+        $user = (new UserA)->newFromBuilder(['partition' => 'p', 'count' => 1, 'name' => 'foo']);
+        $user->timestamps = false;
+        $user->increment('count', 1, ['name' => null]);
+
+        $this->assertNull($user->name);
+        $this->assertSame(2, $user->count);
+    }
 }
