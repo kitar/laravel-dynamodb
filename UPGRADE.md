@@ -33,11 +33,17 @@ If the incremented attribute uses a cast that implements `DeviatesCastableAttrib
 
 > If your code changes a key attribute on a loaded model and then calls `delete()`, `increment()`, or `decrement()`, it now affects the original item. DynamoDB doesn't allow updating key attributes, so to change the key, create a new item and delete the old one.
 
-A default key value on a new model (set by `$sortKeyDefault` or `$attributes`) is not an original value, so `isDirty()` now returns `true` for it.
+A default key value on a new model (set by `$sortKeyDefault` or `$attributes`) is not an original value, so `isDirty()` now returns `true` for it. `save()` doesn't send it when it updates an existing item.
 
 #### Models record their connection name
 
 A model now records the name of its connection when it is retrieved or first saved, as Eloquent does. After that, it keeps using that connection even if the default connection changes.
+
+`is()` compares the connection name, so it now returns `false` between a retrieved model and a new, unsaved instance with the same key, unless the instance has the same connection name set.
+
+#### Unique IDs are generated on insert
+
+Models using `HasUuids` or `HasUlids` now get their unique IDs before the `creating` event, as Eloquent does. If a `creating` listener sets the key only when it is empty, it no longer does so. Set the key before calling `save()`, or remove the trait if you generate the key yourself.
 
 #### `delete()` returns `null` for an unsaved model without a key
 
